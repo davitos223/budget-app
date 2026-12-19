@@ -9,6 +9,7 @@ const REPEATS = {
   half: ["Every 6 months", 6], yearly: ["Every year", 12],
 };
 const repeatDays = repeat => repeat === "weekly" ? 7 : repeat === "biweekly" ? 14 : 0;
+const annualFactor = repeat => repeat === "weekly" ? 52 : repeat === "biweekly" ? 26 : (REPEATS[repeat]?.[1] ? 12 / REPEATS[repeat][1] : 0);
 // Use UTC calendar days so a clock change never shifts a scheduled date.
 const DAY_MS = 86400000;
 const calendarDay = (month, day = 1) => Date.parse(`${month}-${pad(day)}T00:00:00Z`) / DAY_MS;
@@ -209,13 +210,39 @@ function makeBudgetCalculations({ state, budget, category, today, thisMonth }) {
     return { items, total: sum(items, x => x.total) };
   }
 
+  // active repeating bills & subscriptions annualized as of month `m`
+  function recurringAudit(m = thisMonth()) {
+    const active = state.entries.filter(e => {
+      const factor = annualFactor(e.repeat);
+      return factor > 0 && e.start && e.start <= m && (!e.until || e.until >= m) && num(e.amount) > 0;
+    });
+    const incomeYearly = sum(active.filter(e => e.type === "income"), e => r2(num(e.amount) * annualFactor(e.repeat)));
+    const items = active.filter(e => e.type !== "income").map(e => {
+      const amt = num(e.amount), yearly = r2(amt * annualFactor(e.repeat)), c = category(e.category);
+      const monthsLeft = e.until ? Math.max(0, mi(e.until) - mi(m) + 1) : null;
+      return {
+        ...e, amt, yearly, monthly: r2(yearly / 12), monthsLeft, ending: !!e.until,
+        sub: e.category === "c11" || /subscr|stream|member/i.test(c.name || ""),
+      };
+    }).sort((a, z) => z.yearly - a.yearly || (a.name || "").localeCompare(z.name || ""));
+    const yearly = sum(items, x => x.yearly), monthly = r2(yearly / 12);
+    const subs = items.filter(x => x.sub);
+    return {
+      items, count: items.length, monthly, yearly,
+      incomeMonthly: r2(incomeYearly / 12), incomeYearly,
+      incomeShare: incomeYearly > 0 ? Math.round(yearly / incomeYearly * 100) : null,
+      endingCount: items.filter(x => x.ending).length,
+      subCount: subs.length, subMonthly: r2(sum(subs, x => x.yearly) / 12),
+    };
+  }
+
   function goalSaved(g) { return sum(g.moves || [], d => num(d.a)); }
   // net money into a goal per month, oldest first: [{ m, v }]
   function goalMonths(g, n = 6) { const end = mi(thisMonth()); return Array.from({ length: n }, (_, k) => { const m = mk(end - n + 1 + k); return { m, v: sum((g.moves || []).filter(d => (d.d || "").startsWith(m)), d => num(d.a)) }; }); }
 
   return {
     num, r2, sum, monthItems, goalMoves, firstMonth, totals, carryIn,
-    limitsFor, safeToSpend, purchaseBudget, spendingPace, outByCat, forecast, billsPlan, goalSaved, goalMonths,
+    limitsFor, safeToSpend, purchaseBudget, spendingPace, outByCat, forecast, billsPlan, recurringAudit, goalSaved, goalMonths,
     clearCarryCache: () => carryCache.clear(),
   };
 }

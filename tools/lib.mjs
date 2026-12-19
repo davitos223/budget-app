@@ -61,7 +61,7 @@ export function demoData() {
     ["out", "🏠", "Housing"], ["out", "💡", "Utilities"], ["out", "📱", "Phone & internet"], ["out", "🛡️", "Insurance"],
     ["out", "🚗", "Car & transport"], ["out", "🛒", "Groceries"], ["out", "🍽️", "Eating out"], ["out", "📺", "Subscriptions"],
     ["out", "💊", "Health"], ["out", "🏦", "Loans"], ["out", "🎉", "Fun & hobbies"], ["out", "👕", "Clothes"], ["out", "📦", "Other"],
-  ].map(([kind, emoji, name], i) => ({ id: "c" + i, kind, emoji, name, color: ["#6366f1", "#14b8a6", "#f59e0b", "#ef4444", "#8b5cf6", "#ec4899", "#0ea5e9", "#f97316", "#22c55e", "#84cc16", "#06b6d4", "#a855f7", "#64748b", "#d946ef"][i % 14] }));
+  ].map(([kind, emoji, name], i) => ({ id: "c" + i, kind, emoji, name, color: ["#4f7cac", "#14967f", "#d99b38", "#d46a5e", "#7c6fa6", "#c46d85", "#3b8ea5", "#cf7d4b", "#4f9a6e", "#7ba05b", "#3d9991", "#8d73a8", "#64748b", "#b8738e"][i % 14] }));
   const budget = { name: "Household", emoji: "🏡", kind: "shared", owner: A, members: [A, Bu], memberNames: { [A]: "Alex", [Bu]: "Sam" },
     currency: "EUR", numStyle: "dot", carry: false, categories: cats, limits: { c9: 600, c10: 140, c8: 160, c14: 80 }, createdAt: 1 };
   return { profile: { name: "Alex", look: { theme: "light", accent: "teal", size: "normal", start: "month" } },

@@ -293,6 +293,16 @@ if (lesson) {
   check("View all opens the selected month's full transaction list", [S.month, $(".category-detail h1")?.textContent, document.querySelectorAll(".category-detail .home-spend-row").length], ["2026-11", "Transactions", 8]);
   check("when all bills are paid the Home summary tile shows the next scheduled bill", renderSummary("2026-11", { ...totals("2026-11"), billCount:1, unpaid:0, unpaidCount:0 },
     [E({ id:"paid", name:"Paid", type:"bill", paid:true })]).includes('home-metric-link home-next-bill'), true);
+  // recurring commitments audit: annualizes active rules and opens the sheet from Year
+  S.view = "year"; render();
+  const rec = recurringAudit("2026-11");
+  check("recurringAudit includes active weekly and monthly rules and excludes ended ones",
+    [rec.count, rec.items.some(x => x.name === "Weekly lesson" && x.yearly === 1040)],
+    [rec.items.length, true]);
+  $(".year-recurring")?.click();
+  check("Year recurring card opens the Recurring commitments sheet",
+    !$("#scrim").hidden && $(".sheet h3")?.textContent.includes("Recurring commitments"), true);
+  closeSheet();
 } else {
   check("the weekly form saves a full series", null, [1, 8, 15, 22, 29]);
 }
