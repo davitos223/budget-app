@@ -8,7 +8,7 @@ const PHONE = [390, 844, 3, true], DESK = [1440, 900, 2, false];
 const scrollTo = sel => `const p = document.querySelector("${sel}"); scrollTo(0, p.getBoundingClientRect().top + scrollY - 12);`;
 const SHOTS = {
   "phone-home": [PHONE, ""],
-  "phone-bills": [PHONE, "", `S.sub = "details"; _render(); await new Promise(r => setTimeout(r, 200));`],
+  "phone-bills": [PHONE, "", `S.sub = "details"; _render(); await new Promise(r => setTimeout(r, 200)); ${scrollTo("#billsCard")}`],
   "phone-insights": [PHONE, "", `S.sub = "details"; _render(); const c = [...document.querySelectorAll(".ttl b")].find(x => x.textContent.includes("Insights")); scrollTo(0, c.getBoundingClientRect().top + scrollY - 90);`],
   "phone-cats": [PHONE, "", `S.sub = "details"; _render(); ${scrollTo(".limit-status")}`],
   "phone-limits": [PHONE, "", `openAllCats(); document.activeElement.blur();`],
@@ -22,7 +22,8 @@ const SHOTS = {
   "phone-goalview": [PHONE, "view=goals", `openGoalView(S.goals.find(g => g.name === "Summer holiday").id); document.activeElement.blur(); const sh = document.querySelector(".sheet"); sh.scrollTop = 260;`],
   "desktop-light": [DESK, ""],
   "desktop-dark": [DESK, "theme=dark"],
-  "desktop-year": [DESK, "view=year", `scrollTo(0, 640);`],
+  "desktop-year": [DESK, "view=year"],
+  "desktop-recurring": [DESK, "view=year", `openRecurring(); document.activeElement.blur();`],
   "desktop-month": [DESK, "", `S.sub = "details"; _render(); await new Promise(r => setTimeout(r, 200));`],
   "desktop-settings": [DESK, "view=settings"],
 };
